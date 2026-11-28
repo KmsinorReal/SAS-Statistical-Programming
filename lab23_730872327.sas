@@ -1,26 +1,6 @@
 proc printto log='/home/u64573231/BIOS511/Logs/lab23_730872327.log' new;
 run;
 
-/****************************************************************************
-*
-* Project : BIOS 511 Course
-*
-* Program name : lab23_730872327.sas
-*
-* Author : Keaton Matthew Sinor
-*
-* Date created : 2026-11-19
-*
-* Purpose : This program is designed to create macro variables and 
-* practice using them in code
-*
-*
-*
-* searchable reference phrase: *** [#] ***;
-*
-* Note: Standard header taken from :
-* https://www.phusewiki.org/wiki/index.php?title=Program_Header
-****************************************************************************/
 %put %upcase(no)TE: Program being run by <730872327>;
 options nofullstimer;
 
