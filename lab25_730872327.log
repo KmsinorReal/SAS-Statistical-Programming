@@ -16,25 +16,7 @@ NOTE: PROCEDURE PRINTTO used (Total process time):
       
 
 72         
-73         /****************************************************************************
-74         *
-75         * Project : BIOS 511 Course
-76         *
-77         * Program name : lab25_730872327.sas
-78         *
-79         * Author : Keaton Matthew Sinor
-80         *
-81         * Date created : 2026-11-25
-82         *
-83         * Purpose : The goal of this program is to practice using macro programs
-84         *
-85         *
-86         *
-87         * searchable reference phrase: *** [#] ***;
-88         *
-89         * Note: Standard header taken from :
-90         * https://www.phusewiki.org/wiki/index.php?title=Program_Header
-91         ****************************************************************************/
+73        
 92         
 93         %put %upcase(no)TE: Program being run by <730872327>;
 NOTE: Program being run by <730872327>
