@@ -1,0 +1,206 @@
+NOTE: PROCEDURE PRINTTO used (Total process time):
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              288.56k
+      OS Memory           19360.00k
+      Timestamp           11/26/2026 03:49:43 AM
+      Step Count                        24  Switch Count  0
+      Page Faults                       0
+      Page Reclaims                     25
+      Page Swaps                        0
+      Voluntary Context Switches        9
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           0
+      
+
+72         
+73         /****************************************************************************
+74         *
+75         * Project : BIOS 511 Course
+76         *
+77         * Program name : lab25_730872327.sas
+78         *
+79         * Author : Keaton Matthew Sinor
+80         *
+81         * Date created : 2026-11-25
+82         *
+83         * Purpose : The goal of this program is to practice using macro programs
+84         *
+85         *
+86         *
+87         * searchable reference phrase: *** [#] ***;
+88         *
+89         * Note: Standard header taken from :
+90         * https://www.phusewiki.org/wiki/index.php?title=Program_Header
+91         ****************************************************************************/
+92         
+93         %put %upcase(no)TE: Program being run by <730872327>;
+NOTE: Program being run by <730872327>
+94         options nofullstimer;
+95         
+96         ods pdf file='/home/u64573231/BIOS511/Output/lab25_730872327.pdf';
+NOTE: Writing ODS PDF output to DISK destination "/home/u64573231/BIOS511/Output/lab25_730872327.pdf", printer "PDF".
+97         
+98         /* Creates shortcut for my data*/
+99         LIBNAME datapath '/home/u64573231/BIOS511/Data';
+NOTE: Libref DATAPATH was successfully assigned as follows: 
+      Engine:        V9 
+      Physical Name: /home/u64573231/BIOS511/Data
+100        RUN;
+101        
+2                                                          The SAS System                   Wednesday, November 25, 2026 10:49:43 PM
+
+102        /* Creates a macro variable containing today's date */
+103        %LET today = %SYSFUNC(TODAY(), DATE9.);
+104        
+105        /* Uses today's date as the first title */
+106        TITLE1 "&today.";
+107        
+108        /* Creates macro variables giving us data set names and variables*/
+109        %LET list = depression prostate primary_biliary_cirrhosis;
+110        %LET vars = treatmentrecommended*acuteillness stage*treatment
+111        spiders*drug;
+112        
+113        
+114        /* USes these macro variables in macro program for each data set*/
+115        %MACRO frq;
+116        TITLE2 "Distribution of &cross";
+117        PROC FREQ DATA=datapath.&ds;
+118        TABLES &cross;
+119        RUN;
+120        %MEND frq;
+121        %LET ds = %SCAN(&list, 1);
+122        %LET cross = %SCAN(&vars, 1, %STR( ));
+123        %FRQ;
+
+NOTE: There were 49 observations read from the data set DATAPATH.DEPRESSION.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.03 seconds
+      
+
+124        %LET ds = %SCAN(&list, 2);
+125        %LET cross = %SCAN(&vars, 2, %STR( ));
+126        %FRQ;
+NOTE: Data file DATAPATH.PROSTATE.DATA is in a format that is native to another host, or the file encoding does not match the 
+      session encoding. Cross Environment Data Access will be used, which might require additional CPU resources and might reduce 
+      performance.
+
+NOTE: There were 506 observations read from the data set DATAPATH.PROSTATE.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.03 seconds
+      
+
+127        %LET ds = %SCAN(&list, 3);
+128        %LET cross = %SCAN(&vars, 3, %STR( ));
+129        %FRQ;
+
+NOTE: There were 418 observations read from the data set DATAPATH.PRIMARY_BILIARY_CIRRHOSIS.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+130        
+131        /* Sorts vs dataset based on vstestcd and vstest variables and gets rid of duplicate values*/
+132        PROC SORT DATA=datapath.vs(KEEP=VSTESTCD VSTEST) OUT=NewVS NODUPKEY;
+133        BY VSTESTCD VSTEST;
+134        RUN;
+
+3                                                          The SAS System                   Wednesday, November 25, 2026 10:49:43 PM
+
+NOTE: There were 15050 observations read from the data set DATAPATH.VS.
+NOTE: 15045 observations with duplicate key values were deleted.
+NOTE: The data set WORK.NEWVS has 5 observations and 2 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.02 seconds
+      
+
+135        
+136        /* Creates macro variables for each of the different vital sign tests*/
+137        DATA _NULL_;
+138        SET NewVS;
+139        
+140        CALL SYMPUTX(CATS('vstest', _N_), VSTESTCD);
+141        CALL SYMPUTX(CATS('vsname', _N_), VSTEST);
+142        RUN;
+
+NOTE: There were 5 observations read from the data set WORK.NEWVS.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+143        
+144        /* Creates a macro to generate reports for all five vital signs */
+145        %MACRO vitalreports;
+146        
+147           %DO i = 1 %TO 5;
+148        
+149              TITLE2 "&&vsname&i";
+150        
+151              PROC REPORT DATA=datapath.vs;
+152                 WHERE VSTESTCD = "&&vstest&i";
+153                 COLUMN VISITNUM VISIT VSSTRESN;
+154                 DEFINE VISITNUM / GROUP NOPRINT;
+155                 DEFINE VISIT / GROUP;
+156                 DEFINE VSSTRESN / ANALYSIS MEAN 'Result';
+157              RUN;
+158        
+159           %END;
+160        
+161        %MEND vitalreports;
+162        
+163        /* Executes the macro */
+164        %VITALREPORTS;
+
+NOTE: There were 3612 observations read from the data set DATAPATH.VS.
+      WHERE VSTESTCD='DIABP';
+NOTE: PROCEDURE REPORT used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+
+NOTE: There were 602 observations read from the data set DATAPATH.VS.
+      WHERE VSTESTCD='HEIGHT';
+NOTE: PROCEDURE REPORT used (Total process time):
+      real time           0.01 seconds
+4                                                          The SAS System                   Wednesday, November 25, 2026 10:49:43 PM
+
+      cpu time            0.02 seconds
+      
+
+
+NOTE: There were 3612 observations read from the data set DATAPATH.VS.
+      WHERE VSTESTCD='HR';
+NOTE: PROCEDURE REPORT used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.03 seconds
+      
+
+
+NOTE: There were 3612 observations read from the data set DATAPATH.VS.
+      WHERE VSTESTCD='SYSBP';
+NOTE: PROCEDURE REPORT used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+
+NOTE: There were 3612 observations read from the data set DATAPATH.VS.
+      WHERE VSTESTCD='WEIGHT';
+NOTE: PROCEDURE REPORT used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+165        
+166        ods _all_ close;
+NOTE: ODS PDF printed 8 pages to /home/u64573231/BIOS511/Output/lab25_730872327.pdf.
+167        proc printto; run;
+
